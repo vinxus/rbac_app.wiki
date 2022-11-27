@@ -1,14 +1,14 @@
-Welcome to the rbac_app wiki!
-Creating a simple RBAC/ACL Web App using RubyOnRails and JavaScript 
+# Welcome to the rbac_app wiki!
+## Creating a simple RBAC/ACL Web App using RubyOnRails and JavaScript 
 
-Introduction
+## Introduction
 We are going to create a simple MVC app that uses RubyOnRails backend for the authentication and authorisation to a protected frontend area of the web app. The app will use jquery ajax to post and get information from the backend and jquery-ui dialog to present a login dialog to users of the app in the frontend. Once the user is authenticated, we will redirect them to a landing page. This landing page will either be their last viewed page or the their default/user page. We will also keep track of their navigations on the site and use json web token to store a session variable in the frontend (windows.localStorage).
 
 The intension is to demonstrate how the disparate technologies can be used together to manage the user experience of the site and not necessarily the only way this can be done. Bearing in mind that some of the programming languages in use here are quite opinionate (Rails – we are talking about you), this example just aims to show how we can seamlessly use the stack – RubyOnRails Framework/JavaScript libraries (e.g Jquery).
 
 The demo code is hosted on [here (https://github.com/vinxus/rbac_app) on GitHub.](https://github.com/vinxus/rbac_app)
 
-Application logic layout
+## Application logic layout
 
 Figure 1.1 shows the flowchart layout of the application logic we will build.
 
@@ -86,13 +86,13 @@ What we are going to build:
 4. Database – Tables (User table)
 5. JWT signing and decoding
 
-Getting Started
+## Getting Started
 Assumptions
 - Linux OS (Ubuntu 18.04)
 - Ruby already installed – If not, you can get a copy from – [ruby-lang.org](https://www.ruby-lang.org/en/documentation/installation/). (RVM is recommended). 
 -  SQLite3 – instructions for installation at [SQLite3 website](https://www.sqlite.org/)
 
-Installing Rails
+### Installing Rails
 $ ruby -v
 ruby 2.6.3p62 (2019-04-16 revision 67580) [x86_64-linux]
 
@@ -151,7 +151,7 @@ gem ‘dotenv-rails’
 
 $ bundle install
 
-Possible Issues
+### Possible Issues
 You might encounter some errors here due to module dependencies incompatibilities issues. The easiest way to fix these issues is to pay attention to the gems and their versions as reported in the error message. Then try to install the correct versions using gem install command. You can find RubyGems here – the gem repository: https://rubygems.org/gems/<gem name>/<version number>.
 
 Install using the bundler or the gem command, for example bundle install – from the application root folder or gem install jwt.
@@ -225,7 +225,7 @@ Add the following line befor the end statement to change the Ruby welcome page t
 root 'home#index'
 
 
-Login form
+### Login form
 We start from this form view:
 
 ![image](https://user-images.githubusercontent.com/5231114/204144018-9e61f566-7903-4fc3-89fc-9d8637b08ffb.png)
@@ -287,7 +287,7 @@ Add these 2 lines to the routes file:
 
 This creates a controller action that will be used to authenticate the user and send back the user and token json object.
 
-Controllers
+### Controllers
 HomeController
 Renders the index, admin, user and login template pages.
 Index action:
@@ -339,7 +339,7 @@ end
 
 This is the action that will respond to the post from the login form. We are not going to add any action to the form as we are using an ajax call function that is loaded by our dialog box configuration option – in javascripts functions are first class citizens – so they can be passed around like arguments.
 
-Assets
+### Assets
     Templates  
 	_loginForm.html.erb
 JavaScripts
@@ -392,13 +392,13 @@ Store default enviromental variables that need to be shared in .env files you ar
 
 
 
-Frontend Logic
+## Frontend Logic
 
 Methods:
-createDialog 
+### createDialog 
 This function creates a generic dialog and runs code passed in with the buttons parameter – an object containing the buttons to display. If no buttons are passed in the only button that will be displayed is ‘Close’ button. This button will simply destroy the dialog upon being clicked.
 
-activeLogin
+### activeLogin
 This checks for an active login by looking for an active session variable in the browser local storage. The active session variable is a jwt token. If the token exists, the activeLogin function will do an ajax call to decode the jwt token and extract the expireAt time variable. This variable will be used to check for the life time/time-to-live (TTL) or expiration of the session i.e. the validity of the session. If the session is still active/valid we return true, this allows the system to redirect to the last page the user was on or the landing page if not. If the session is variable is removed then false is returned. Returning false means we need to do a login.
 		    
 let activeLogin = async () => {
@@ -440,7 +440,7 @@ let activeLogin = async () => {
     }
 
 
-doLogin
+### doLogin
 The doLogin function will post the login credentials (username and password) to the backend. If the login is successful we store the returned authentication credentials as activeSession variable in the browser localstorage. The most important bit of information in the token is the expireAt time variable – this determines how long we want the session to live.
 
 let doLogin = async () => {
@@ -461,7 +461,7 @@ let doLogin = async () => {
         return result;
     }
 
-Browser localStorage
+### Browser localStorage
 This is a read-only property of the window interface and it allows access to the Storage object of the Document’s origin. We used the variables stored there to keep track of whether the user has logged in and also their last location in the app.
 
 To save a variable:
@@ -474,7 +474,7 @@ window.localStorage.removeItem('activeSession')
 
 NB: no need to specify the window object. It was just used to indicate the complete object location.
        
-Database
+### Database
 The app needs only one table called the user table for now. This will store the login and user details for the app. The structure is as follows: 
 Basic Table structure
 User
@@ -485,7 +485,7 @@ User
 	status: String(10)
 
      
-Models
+### Models
 The User model is the only model we will be creating for the app.
 We will generate this model with the following command:
 $ bin/rails generate model User username:string password:string role:string status:string
@@ -532,7 +532,7 @@ Figure 1.7 DB Table Structure
 
 Note that the id, created_at and updated_at fields were created for us by Active Records migration.
 
-Seeding
+### Seeding
 Since we are actually not creating a registration form, let us seed the db with some user data. This will aid development and testing convienient as we can always destroy the database and recreate it with the seed data. We want to add 4 users to the database for testing, feel free to add more. So let us do so by adding the following lines to the db/seeds.rb file.
 
 
@@ -559,7 +559,7 @@ Now run:
 $ bin/rails db:seed
 
 
-Landing Page
+### Landing Page
 Access Controlled Areas
 Index page is the default page where we first try to prompt the user to login. If they decide not to login we just show them default content. If they do login successfully we redirect them to their last viewed page (lastPage), if they do not have a lastPage, they are shown their main/console page.
 
@@ -569,13 +569,7 @@ localStorage.setItem(‘lastPage’, <currentPage>)
 
 Where  <currentPage> = windows.location.href.
 
-
-
-Redirecting to the User ACL
-
-Usage
-
-Summary
+## Summary
 
 In this article we described how to integrate and use different programming language frameworks and libraries to create a simple RBAC system to control the landing page for a user. 
 
@@ -595,7 +589,7 @@ Lastly, I want to thank me for making sure I write this and you for reading it.
 Github:
 https://github.com/vinxus/rbac_app
 
-References:
+## References:
 
 * https://guides.rubyonrails.org/
 * https://jquery.com/
