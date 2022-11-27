@@ -293,30 +293,30 @@ Renders the index, admin, user and login template pages.
 Index action:
 We render/load the default index template
 
-Admin action:
+**Admin action:**
 Loads the admin page
 
-User action:
-Loads the logged in user’s page
+**User action:**
+Loads the logged in user’s home page
 
-Login action
+**Login action:**
 We render the login form as a partial within the login template. We could have simply rendered this from within the action but because we might want to change implementation strategy in future i.e. no popup dialog, it best to load the form as a partial.
 
 The form content is initially hidden because we are going to use jQuery selector to show it once the javascripts libraries have finished loading.
 
 
-AuthenticatorController
+**AuthenticatorController**
 Used for encoding/signing and decoding the data packet sent from the frontend by ajax calls.
 
 
-Assets Pipeline
+### Assets Pipeline
 For our system to work we have to remove the ‘require tree .’ from the applications.js file as we want to selectively load the our js files and not all at the same time.
 
 The actions javascripts/coffescripts files are created auttomatically using the names of the actions by default. If we add any javascript file to our app our strategy will be to return the name of our file in a @data variable from within the action see code below (this is because we are not using the default strategy of precompiling all assets in the asset/javascript location as indicated in the previous paragraph). So we define that in the action method as below:
 
-  def login
-    @data = {'loginjs' => 'loginForm'}
-  end
+`  def login`
+    `@data = {'loginjs' => 'loginForm'}`
+  `end`
 
 Next add  <%= javascript_include_tag @data['loginjs'] %> to the login template just above the render line.
 
@@ -354,12 +354,12 @@ In addition to this, we used the redirectPage() method to send the user to the p
 
 For jquery to work in our app we will add the following lines to our assets/javascripts/application.js file:
 
-//= require jquery
-//= require jquery-ui
+`//= require jquery`
+`//= require jquery-ui`
 
 and the following lines to assets/stylesheets/application.css:
- *= require jquery-ui
- *= require jquery-ui/dialog
+` *= require jquery-ui`
+ `*= require jquery-ui/dialog`
 
 We now create a javascript file called LoginForm.js in the assets/javascripts folder. We will be adding the frontend application authetication and authorisation logic here.
    
@@ -381,9 +381,9 @@ Note that when you must decrypt/decode your packet with the same algorithm used 
 
 These are the lines used to sign/encode/encrypt and decode/decrypt our data in the authenticator controller:
 
-token = JWT.encode params, nil, false
+`token = JWT.encode params, nil, false`
 
-payload = JWT.decode params[:token], nil, false
+`payload = JWT.decode params[:token], nil, false`
 
 DotEnv
 To allow us manage environment variables like the API_SECRET and DB_PASSWORDS etc., we added a .env file. This functionality is supported by the dotenv gem we installed earlier. You can create different .env files to support your applications development (.env.dev), testing (.env.test) and deployment/production (.env.prod). The main consideration here is not to add sensitive information to any enviroment file (.env) that will be pushed to a repository. Always add these .env files to your .gitignore (or .hgignore) file.
@@ -394,83 +394,83 @@ Store default enviromental variables that need to be shared in .env files you ar
 
 ## Frontend Logic
 
-Methods:
-### createDialog 
+### Methods:
+**createDialog **
 This function creates a generic dialog and runs code passed in with the buttons parameter – an object containing the buttons to display. If no buttons are passed in the only button that will be displayed is ‘Close’ button. This button will simply destroy the dialog upon being clicked.
 
-### activeLogin
+**activeLogin**
 This checks for an active login by looking for an active session variable in the browser local storage. The active session variable is a jwt token. If the token exists, the activeLogin function will do an ajax call to decode the jwt token and extract the expireAt time variable. This variable will be used to check for the life time/time-to-live (TTL) or expiration of the session i.e. the validity of the session. If the session is still active/valid we return true, this allows the system to redirect to the last page the user was on or the landing page if not. If the session is variable is removed then false is returned. Returning false means we need to do a login.
 		    
-let activeLogin = async () => {
-	  if ($('#userName').val() == '') {
-	        $('#userName').focus();
-	       return false     
-                  }
-	if ($('#password').val() == '') {
-                        $('#password').focus();
-	      return false     
-	} 
-        let activeSession = window.localStorage.getItem('activeSession');
+`let activeLogin = async () => {`
+	  `if ($('#userName').val() == '') {`
+	        `$('#userName').focus();`
+	       `return false     `
+                  `}`
+	`if ($('#password').val() == '') {`
+                        `$('#password').focus();`
+	      `return false     `
+	`} `
+        `let activeSession = window.localStorage.getItem('activeSession');`
         
-        if (activeSession) {
-            let response = await ajaxCaller(
-                {token: activeSession}, 
-                'GET', '/authenticator/ajax_decode_token'
-            )
+        `if (activeSession) {`
+            `let response = await ajaxCaller(`
+                `{token: activeSession}, `
+                `'GET', '/authenticator/ajax_decode_token'`
+            `)`
             
             
-            if (response.expireAt !== undefined) {
+            `if (response.expireAt !== undefined) {`
                 
-                const dateNow = new Date()
-                const expireAt = new Date(response.expireAt)
+                `const dateNow = new Date()`
+                `const expireAt = new Date(response.expireAt)`
                 
-                if (expireAt > dateNow) {
-                    return true
-                } else {
+                `if (expireAt > dateNow) {`
+                    `return true`
+                `} else {`
               
-                    window.localStorage.removeItem('activeSession')    
-                }
-            }
+                    `window.localStorage.removeItem('activeSession')    `
+                `}`
+            `}`
             
             
-        } else {
+        `} else {`
             
-            return false;
-        }
-    }
+            `return false;`
+        `}`
+    `}`
 
 
-### doLogin
-The doLogin function will post the login credentials (username and password) to the backend. If the login is successful we store the returned authentication credentials as activeSession variable in the browser localstorage. The most important bit of information in the token is the expireAt time variable – this determines how long we want the session to live.
+`### doLogin`
+`The doLogin function will post the login credentials (username and password) to the backend. If the login is successful we store the returned authentication credentials as activeSession variable in the browser localstorage. The most important bit of information in the token is the expireAt time variable – this determines how long we want the session to live.`
 
-let doLogin = async () => {
+`let doLogin = async () => {`
  
-        let result = await ajaxCaller(
-			{username: $('#userName').val(), password: $(‘#password’)}, 
-			'POST', 
-			'/login/authenticate'
-	    )
-            .then((r) => {
+        `let result = await ajaxCaller(`
+			`{username: $('#userName').val(), password: $(‘#password’)}, `
+			`'POST', `
+			`'/login/authenticate'`
+	    `)`
+            `.then((r) => {`
 
-                window.localStorage.setItem('activeSession', r.token)
+                `window.localStorage.setItem('activeSession', r.token)`
                 
-            }).catch(() => {
-                return false
-            })
+            `}).catch(() => {`
+                `return false`
+            `})`
 
-        return result;
-    }
+        `return result;`
+    `}`
 
 ### Browser localStorage
 This is a read-only property of the window interface and it allows access to the Storage object of the Document’s origin. We used the variables stored there to keep track of whether the user has logged in and also their last location in the app.
 
 To save a variable:
 
-window.localStorage.setItem('activeSession', r.token)
+`window.localStorage.setItem('activeSession', r.token)`
 
 To remove a variable:
 
-window.localStorage.removeItem('activeSession')  
+`window.localStorage.removeItem('activeSession') ` 
 
 NB: no need to specify the window object. It was just used to indicate the complete object location.
        
@@ -501,12 +501,12 @@ This will create a date time stamped migration file in the db/migrate folder of 
 
 The file should look like so:
 
-class AddFirstLastNameToUsers < ActiveRecord::Migration[5.2]
-  def change
-    add_column :users, :first_name, :string
-    add_column :users, :last_name, :string
-  end
-end
+`class AddFirstLastNameToUsers < ActiveRecord::Migration[5.2]`
+  `def change`
+    `add_column :users, :first_name, :string`
+    `add_column :users, :last_name, :string`
+  `end`
+`end`
      
 Now we run:
 $ bin/rails db:migrate
@@ -536,21 +536,21 @@ Note that the id, created_at and updated_at fields were created for us by Active
 Since we are actually not creating a registration form, let us seed the db with some user data. This will aid development and testing convienient as we can always destroy the database and recreate it with the seed data. We want to add 4 users to the database for testing, feel free to add more. So let us do so by adding the following lines to the db/seeds.rb file.
 
 
-require 'bcrypt'
-include BCrypt
-pw = BCrypt::Password.create("password123!?")
-users = [{'first_name' => 'Normal', 'last_name' => 'User',  'role' => 'user'},
-   {'first_name' => 'Adman', 'last_name' => 'Usera',  'role' => 'admin'}, 
-   {'first_name' => 'Regular', 'last_name'=>  'User', 'role' => 'user'},
-   {'first_name' => 'Joe', 'last_name' => 'Bloggs', 'role' => 'super'}
-]
+`require 'bcrypt'`
+`include BCrypt`
+`pw = BCrypt::Password.create("password123!?")`
+`users = [{'first_name' => 'Normal', 'last_name' => 'User',  'role' => 'user'},`
+   `{'first_name' => 'Adman', 'last_name' => 'Usera',  'role' => 'admin'}, `
+   `{'first_name' => 'Regular', 'last_name'=>  'User', 'role' => 'user'},`
+   `{'first_name' => 'Joe', 'last_name' => 'Bloggs', 'role' => 'super'}`
+`]`
 
-users.each do |user|
-    User.create(username: user['first_name']
-    .downcase().concat('_').concat(user['last_name'].downcase()), 
-    password: pw, first_name: user['first_name'], 
-    last_name: user['last_name'], role: user['role'], status: "Active")
-end
+`users.each do |user|`
+    `User.create(username: user['first_name']`
+    `.downcase().concat('_').concat(user['last_name'].downcase()), `
+    `password: pw, first_name: user['first_name'], `
+    `last_name: user['last_name'], role: user['role'], status: "Active")`
+`end`
 
 
 Note: We could have used a migration to seed the database too, so the code above will equally work in a migration file. The advantage of using migration over seeding is that a migration can be rolled back. Whilst seeding will repopulate the same data again (unless changed).
